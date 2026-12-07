@@ -78,7 +78,10 @@ class OfflineBundleTests(unittest.IsolatedAsyncioTestCase):
                 with (root / "protocol-stderr.txt").open("w+") as errors:
                     async with packaged_session(env, errors) as session:
                         listed = await session.list_tools()
-                        self.assertEqual(len(listed.tools), 60)
+                        self.assertEqual(len(listed.tools), 82)
+                        names = {tool.name for tool in listed.tools}
+                        self.assertTrue({"submit_factor_study", "submit_evolution", "get_job_result", "get_capabilities", "submit_backtest_batch", "get_backtest_evidence", "compare_backtest_runs"} <= names)
+                        self.assertNotIn("cancel_open_paper_orders", names)
                         self.assertEqual(data(await session.call_tool("connection_status", {}))["status"], "not_connected")
                         self.assertEqual(server.requests, [])
                         for token, identity in ((TOKEN_A, 101), (TOKEN_B, 202)):

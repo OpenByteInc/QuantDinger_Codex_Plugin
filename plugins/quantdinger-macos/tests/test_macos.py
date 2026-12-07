@@ -95,7 +95,7 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
                     async with stdio_client(params, errlog=errors) as (read, write):
                         async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=120)) as session:
                             await session.initialize()
-                            self.assertEqual(len((await session.list_tools()).tools), 60)
+                            self.assertEqual(len((await session.list_tools()).tools), 82)
                             self.assertEqual(server.requests, [])
                             for token, identity in ((TOKEN_A, 101), (TOKEN_B, 202)):
                                 print(f"Connecting fixture identity {identity} using the login user's native Keychain", flush=True)

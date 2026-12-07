@@ -1,7 +1,7 @@
 {
   "name": "quantdinger-macos",
-  "version": "0.2.0",
-  "description": "AI trading research and strategy backtesting for US stocks, Hong Kong stocks, ETFs, and crypto. Turn ideas into strategies, compare returns and drawdowns, and monitor positions in QuantDinger.",
+  "version": "0.4.0",
+  "description": "Research factors, build strategies and compare parameter backtests with your own AI. Inspect saved source and data evidence, run budgeted evolution, and monitor QuantDinger accounts.",
   "author": {
     "name": "Open Byte Inc",
     "email": "support@quantdinger.com",
@@ -39,25 +39,30 @@
     "US stocks",
     "Hong Kong stocks",
     "美股",
-    "港股"
+    "港股",
+    "factor research",
+    "parameter optimization",
+    "batch backtesting",
+    "因子研究",
+    "策略进化"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "QuantDinger: AI Trading & Backtesting (Mac)",
-    "shortDescription": "Research markets. Build strategies. Backtest with trading costs.",
-    "longDescription": "Turn a trading idea into a strategy you can test. Research US stocks, Hong Kong stocks, ETFs and crypto in your Codex conversation.\n\nDescribe your rules, build strategy code, and run a historical backtest with fees and slippage. Compare returns, drawdowns and completed trades; save the result and reopen it in QuantDinger.\n\nConnect your own QuantDinger account to inspect positions, fills and pending orders. Supported trading actions require your explicit confirmation and account permissions. See the repository for Windows and macOS installation. Hosted operations may consume credits; historical results do not guarantee future performance.",
+    "shortDescription": "Research factors. Compare parameters. Inspect backtest evidence.",
+    "longDescription": "Research US stocks, Hong Kong stocks, ETFs and crypto from Codex using your own QuantDinger account. Compare single factors, multiple factors or weighted combinations in one factor laboratory.\n\nBuild strategy code and submit up to 20 parameter groups with the same dates, fees and slippage. Compare ranked results, inspect the executed source and data evidence, or filter and compare saved strategy versions. Explore larger parameter spaces with budgeted AI, TPE, random or grid evolution; full-period backtesting is the default and segmented validation is optional.\n\nExplicit batches use your own AI's parameters without calling a platform model. Ordinary backtests are billed per candidate; saved-result reads are free. Platform AI guidance is optional and billed by actual usage. Inspect positions, fills and orders; trading actions require your permissions and confirmation. New tools require an updated backend. See the repository for Windows and Apple Silicon Mac installation.",
     "developerName": "Open Byte Inc",
     "category": "Finance",
     "capabilities": [
-      "US, Hong Kong & crypto research",
-      "AI strategy building",
+      "Factor laboratory",
+      "AI parameter evolution",
       "Backtesting & comparison",
       "Positions & P&L monitoring"
     ],
     "defaultPrompt": [
-      "Backtest an NVDA MA20/MA60 strategy over 90 days, including fees.",
-      "Analyze Tencent (0700.HK) over 90 days: trend, volume, and risks.",
-      "Compare BTC moving-average and RSI strategies over 90 days."
+      "Help me choose a universe, then compare momentum and volatility factors over the same year, including a weighted combination.",
+      "Inspect my saved strategy's tunable parameters and propose three parameter groups. Show the dates, costs and backtest charges before running a batch.",
+      "Find my recent backtests for the same strategy and instrument. Compare returns, drawdowns and trades, and show source, data and cost differences without rerunning."
     ],
     "brandColor": "#1DA8FF",
     "websiteURL": "https://www.quantdinger.com",

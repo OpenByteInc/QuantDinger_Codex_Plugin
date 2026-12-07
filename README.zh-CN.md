@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml"><img src="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml/badge.svg" alt="构建与测试" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b5f36e?style=flat-square" alt="Apache 2.0" /></a>
-  <img src="https://img.shields.io/badge/plugin-0.2.0-253c4c?style=flat-square" alt="插件 0.2.0" />
+  <img src="https://img.shields.io/badge/plugin-0.4.0-253c4c?style=flat-square" alt="插件 0.4.0" />
   <img src="https://img.shields.io/badge/Windows_+_macOS-available-253c4c?style=flat-square" alt="Windows 与 macOS" />
 </p>
 
@@ -85,11 +85,49 @@ Codex 会检查并保存策略、提交回测、等待完成，再解释结果�
 
 ## 从市场研究到交易运行
 
-| 研究市场 | 编写与验证 | 监控与操作 |
-| --- | --- | --- |
-| 标的搜索、报价、历史 K 线 | Strategy API V2 策略编写 | 账户与策略持仓 |
-| 成交量、因子、标的池 | 编译检查、源码版本管理 | 成交、挂单、运行状态 |
-| 美股 / 港股 / ETF / Crypto | 保存回测、比较交易成本 | 在授权范围内明确确认操作 |
+当前源码为插件 **0.4.0**，包含 **MCP 0.8.0**：80 个后端工具，加上本地的 `connect_quantdinger` 和 `connection_status`。从市场安装取得的是该市场已发布版本；尚未发布的源码改动可通过[本地安装流程](docs/INSTALL.zh-CN.md)使用。新增研究工具还需要对应后端更新。
+
+[MCP 0.8.0 已发布到 PyPI](https://pypi.org/project/quantdinger-mcp/0.8.0/)。插件使用自己的锁定运行包，单独执行 pip 升级不会更新插件；需要另行更新插件，再新建 Codex 任务。
+
+| 功能 | 可以完成什么 |
+| --- | --- |
+| 市场研究 | 资产搜索、交易规格、报价、K 线、已存储股票基本面与时点标的池查询 |
+| 因子实验室 | 单因子研究、多因子比较、加权组合；自定义因子校验、保存与归档 |
+| 策略开发 | 获取 Strategy API V2 契约/模板、编译代码、保存源码、查看和恢复版本 |
+| 策略回测 | 使用代码或保存的源码版本回测；提交 1–20 组参数、统一日期和费用并返回排名；读取冻结源码与行情依据、筛选历史、比较不同版本 |
+| 策略进化 | 发现参数、估算候选预算、AI/TPE/随机/网格搜索；默认完整区间，可选分段验证 |
+| 图表指标与通知 | 校验/保存图表指标，管理指标信号通知任务 |
+| 账户与运行 | 查看账户、持仓、成交、挂单和运行状态；准备停止状态的部署，查询停止执行回执 |
+| 权限与费用 | 查看令牌能力、模型价格与实际用量；下单、停止、紧急停止需对应权限与明确确认 |
+
+五个工作流技能分别负责连接设置、策略实验、因子研究、部署准备和交易运行。例如：
+
+```text
+使用我保存的策略和我提供的三组参数。
+统一回测最近一年，手续费和滑点均为 0.05%。
+按收益排名，对比回撤和交易次数，并返回每次回测保存的依据。
+```
+
+批量参数由用户自己的 AI 提供，不调用平台模型；每个候选按普通回测价格扣积分，依据、历史和对比读取不扣积分。第一组参数作为对照，不额外增加基准回测。没有冻结源码的旧记录会明确返回不可用。
+
+```text
+在我选择的标的池上比较最近一年的动量和波动率因子。
+使用相同日期与费用，同时研究加权组合，并保存研究结果。
+```
+
+```text
+读取我已保存策略的可调参数，估算 24 个候选的 TPE 搜索。
+使用完整所选区间，展示对比，不修改已保存策略。
+```
+
+完整工具与 Scope 见 [MCP 功能清单](https://github.com/OpenByteInc/QuantDinger/blob/main/mcp_server/README_CN.md)。因子研究产生研究记录，不生成可执行策略。创建部署后保持停止状态，需在网页启动。基本面工具读取已有快照，不执行同步；当前没有独立 AI 投研报告生成工具。
+
+```text
+查找这个策略和标的最近一个月的回测记录。
+直接对比已保存版本的收益、回撤和交易次数，不重新回测。
+列出各次回测保存的源码、数据覆盖和费用差异，
+标出缺失的依据，以及影响可比性的设置差异。
+```
 
 ```text
 你的 Codex → 本地 QuantDinger 插件 → 你的 QuantDinger 后端
@@ -100,7 +138,7 @@ Codex 会检查并保存策略、提交回测、等待完成，再解释结果�
 <details>
 <summary>费用、数据与权限说明</summary>
 
-- 插件源码开源，QuantDinger 云端操作可能按当前价格扣除积分；Codex 使用费用另行计算。
+- 因子研究和非 AI 进化不收研究/进化积分。AI 引导需要明确计费授权，按实际模型用量扣费；普通回测使用独立配置价格，可查询后端能力获取当前计费规则。Codex 使用费用另行计算。
 - 助手利用工具完成研究，当前版本没有单独暴露原生 AI 投研报告生成工具。
 - 为减少时区和数据源末日数据未就绪造成的失败，历史数据可能有意排除最近一天，请以实际返回日期为准。
 - 实际市场和操作能力由后端与账户权限决定，连接账户不代表授权交易。

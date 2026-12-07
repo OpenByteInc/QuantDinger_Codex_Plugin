@@ -56,7 +56,7 @@ The canonical connector, tool definitions, workflow skills and assets live in th
 
 Cold bootstrap tests use a temporary Unicode HOME without touching credentials. The packaged native connection test uses the real login user's HOME and is restricted to a clean GitHub runner with a disposable keychain; it refuses to replace an existing connection. macOS Keychain belongs to the login user, so changing HOME is not a substitute for creating an isolated OS account. Outside CI, that integration test is skipped while the standalone native vault and bootstrap checks still run.
 
-To intentionally update Mac dependencies, update/review the canonical pins, then run `python scripts/lock_macos_dependencies.py`. This queries PyPI for compatible macOS/universal wheel hashes and omits Windows-only packages. Review and commit the resulting lock; installation uses `--require-hashes --only-binary :all:`. Python is constrained to managed 3.13, with the patch version selected by uv. Repeat macOS tests after any lock or launcher change.
+To intentionally update Mac dependencies, update/review the canonical pins, then run `python scripts/lock_macos_dependencies.py`. This uses the bundled universal MCP wheel and queries PyPI for the remaining compatible macOS/universal wheel hashes, omitting Windows-only packages. Review and commit the resulting lock; installation uses `--require-hashes --only-binary :all:`. Python is constrained to managed 3.13, with the patch version selected by uv. Repeat macOS tests after any lock or launcher change.
 
 ## Rebuild the Windows runtime
 
@@ -70,12 +70,12 @@ Python's official embeddable archive and each dependency wheel are hash-pinned. 
 
 Review changes to both `requirements-win-x64.txt` and `wheels-win-x64.lock.json` when updating dependencies. Connector source is embedded in the runtime, so a connector change requires rebuilding that archive. Never copy an existing user runtime or credential directory into a release.
 
-An unpublished upstream MCP wheel can be supplied with `--mcp-wheel <path>` only after intentionally updating the pin and expected hash. This does not publish to PyPI.
+The universal MCP wheel is retained in `plugins/quantdinger-macos/runtime/` and can also be passed to the Windows builder. An unpublished upstream MCP wheel can be supplied with `--mcp-wheel <path>` only after intentionally updating the pin and expected hash. This does not publish to PyPI.
 
 ## Create a standalone plugin archive
 
 ```powershell
-python plugins/quantdinger/build/package-plugin.py --output dist/quantdinger-codex-plugin-0.2.0-windows-x64.zip
+python plugins/quantdinger/build/package-plugin.py --output dist/quantdinger-codex-plugin-0.4.0-windows-x64.zip
 ```
 
 The resulting archive includes the plugin folder and a SHA-256 companion file. For Git-based installation, use the repository marketplace. For a standalone archive, extract `quantdinger` under a local marketplace's `plugins/` directory and register that marketplace as described in the official packaging guide.

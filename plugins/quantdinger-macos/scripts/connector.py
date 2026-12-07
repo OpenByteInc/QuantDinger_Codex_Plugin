@@ -27,7 +27,7 @@ from mcp.server.stdio import stdio_server
 
 
 DEFAULT_BASE_URL = "https://ai.quantdinger.com"
-MCP_REQUIREMENT = "quantdinger-mcp>=0.6,<0.7"
+MCP_REQUIREMENT = f"quantdinger-mcp=={package_version('quantdinger-mcp')}"
 SECRET_SERVICE = "QuantDinger Connector"
 SECRET_ACCOUNT = "agent-token"
 TOKEN_PATTERN = re.compile(r"qd_agent_[A-Za-z0-9_-]{8,512}\Z")

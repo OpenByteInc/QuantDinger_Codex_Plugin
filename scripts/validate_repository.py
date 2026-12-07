@@ -49,6 +49,12 @@ def main():
     wheels = json.loads((PLUGIN / "build/wheels-win-x64.lock.json").read_text(encoding="utf-8"))
     assert all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in wheels.values())
     assert any(name.startswith("quantdinger_mcp-" + runtime["mcp_version"] + "-") for name in wheels)
+    mac_runtime = ROOT / "plugins/quantdinger-macos/runtime"
+    mcp_wheel = mac_runtime / f"quantdinger_mcp-{runtime['mcp_version']}-py3-none-any.whl"
+    checksum = hashlib.sha256(mcp_wheel.read_bytes()).hexdigest()
+    assert wheels.get(mcp_wheel.name) == checksum
+    assert checksum in (mac_runtime / "requirements-macos.lock").read_text(encoding="utf-8")
+    assert b"\r\n" not in (ROOT / "plugins/quantdinger-macos/scripts/launch-quantdinger.sh").read_bytes()
     runpy.run_path(str(ROOT / "scripts/sync_macos_plugin.py"))["sync"](check=True)
 
     forbidden = (".env", "config.json", ".pypirc", "credentials.json")

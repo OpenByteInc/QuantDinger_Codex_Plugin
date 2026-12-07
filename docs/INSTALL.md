@@ -152,6 +152,8 @@ Uninstalling does **not** revoke a token, delete the shared credential store or 
 | Authentication rejected | Check the selected endpoint, token validity and revocation. Do not confuse an unreachable server with rejected credentials. |
 | Tool denied or insufficient credits | Check backend permissions, paper-only restrictions and balance. Reinstalling cannot grant permissions or credits. |
 | Backtest missing from history | Confirm completion and a returned `runId`, then check that the UI uses the same account and endpoint. |
+| New research tools absent or endpoint returns 404 | Update the plugin and matching QuantDinger backend, then open a new task. Upgrading standalone pip packages does not replace the plugin's bundled runtime. |
+| Source evidence unavailable for an old run | Older records may lack frozen source/data evidence. This is reported explicitly; the current strategy source is not substituted for the historical version. |
 
 Runtime caches and non-secret connection settings live at:
 
@@ -159,3 +161,11 @@ Runtime caches and non-secret connection settings live at:
 - Mac: `~/Library/Application Support/QuantDinger/Connector`
 
 When opening an [issue](https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/issues), include OS/architecture, Codex version, plugin version, the failing step and redacted error text. Never attach tokens, credential stores or private account exports.
+
+## Research capabilities in 0.4.0
+
+Your own AI can submit 1–20 explicit parameter groups through `submit_backtest_batch` with shared dates and costs. Each candidate uses ordinary backtest pricing; no platform model is called. `get_backtest_evidence` reads frozen source/data/cost evidence, and `compare_backtest_runs` compares saved versions after filtering history by strategy, symbol or date. These reads do not charge credits.
+
+The packages contain MCP 0.8.0: 80 gateway tools plus two local connection tools. Factor research supports single factors, multiple factors and weighted combinations. Strategy evolution supports bounded AI, TPE, random and grid search; full-period comparison is the default. AI guidance requires explicit billing consent, while non-AI evolution does not consume AI credits. Saved results can be read by section and page. These routes require the matching QuantDinger backend update.
+
+Strategy creation prepares a stopped deployment; startup remains in the web UI. Stop commands expose worker acknowledgement. The misleading `cancel_open_paper_orders` alias is removed; the tenant-wide emergency stop remains explicitly named. Mac includes the exact MCP wheel beside its hash lock; remaining first-install dependencies still come from the configured official index.

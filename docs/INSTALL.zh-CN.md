@@ -151,6 +151,8 @@ codex plugin remove quantdinger-macos@quantdinger
 | 身份验证被拒绝 | 检查环境地址、Token 有效性和撤销状态。网络不可达与凭证被拒绝是不同问题。 |
 | 权限不足或余额不足 | 检查后端权限、仅模拟限制及余额；重新安装不能授予权限或积分。 |
 | 历史里找不到回测 | 确认任务已完成且返回 `runId`，核对网页与插件是否使用同一账户、同一环境。 |
+| 新研究工具未出现或接口返回 404 | 更新插件及配套 QuantDinger 后端，再新建任务。单独升级 pip 包不会替换插件内置运行包。 |
+| 旧记录的源码依据不可用 | 旧记录可能没有冻结源码或数据依据，系统会明确标记，不会用当前策略源码冒充当时版本。 |
 
 运行环境缓存与非敏感连接配置位于：
 
@@ -158,3 +160,11 @@ codex plugin remove quantdinger-macos@quantdinger
 - Mac：`~/Library/Application Support/QuantDinger/Connector`
 
 提交 [Issue](https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/issues) 时，请附系统／架构、Codex 版本、插件版本、失败步骤和脱敏错误。不要上传 Token、凭据存储或私人账户导出文件。
+
+## 0.4.0 的研究能力
+
+用户自己的 AI 可通过 `submit_backtest_batch` 提交 1–20 组明确参数，统一日期和费用回测。每组按普通回测价格扣积分，不调用平台模型。`get_backtest_evidence` 读取冻结源码、数据和费用依据，`compare_backtest_runs` 比较保存的不同版本；历史可按策略、标的和日期筛选。这些读取不扣积分。
+
+安装包包含 MCP 0.8.0：80 个网关工具及 2 个本地连接工具。因子研究支持单因子、多因子和加权组合；策略进化支持限定预算的 AI、TPE、随机和网格搜索，默认比较完整区间。AI 引导需要明确授权模型计费；非 AI 进化不消耗 AI 积分。历史结果支持按区块分页读取。新接口需要部署配套的 QuantDinger 后端。
+
+创建策略只准备停止状态的部署，启动仍在网页中进行。停止操作可查询执行器确认状态。已移除名不副实的 `cancel_open_paper_orders` 别名，租户级紧急停止保留明确名称。Mac 包随附锁定哈希的 MCP wheel，其他首次安装依赖仍从官方源下载。

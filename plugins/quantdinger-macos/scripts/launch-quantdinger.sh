@@ -59,6 +59,7 @@ if ! runtime_ready; then
     "$uv_bin" --no-config venv --managed-python --python 3.13 "$runtime" >&2
     "$uv_bin" --no-config pip install --python "$runtime/bin/python" \
       --require-hashes --only-binary :all: --index-url https://pypi.org/simple \
+      --find-links "$script_dir/../runtime" \
       -r "$lock_file" >&2
     "$runtime/bin/python" -I "$script_dir/runtime-check-macos.py" "$lock_file" >&2
     printf '%s\n' "$fingerprint" > "$runtime/.complete"

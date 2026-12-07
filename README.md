@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml"><img src="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml/badge.svg" alt="Build and tests" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b5f36e?style=flat-square" alt="Apache 2.0" /></a>
-  <img src="https://img.shields.io/badge/plugin-0.2.0-253c4c?style=flat-square" alt="Plugin 0.2.0" />
+  <img src="https://img.shields.io/badge/plugin-0.4.0-253c4c?style=flat-square" alt="Plugin 0.4.0" />
   <img src="https://img.shields.io/badge/Windows_+_macOS-available-253c4c?style=flat-square" alt="Windows and macOS" />
 </p>
 
@@ -85,11 +85,49 @@ Codex checks and saves the strategy, submits the backtest, waits for completion,
 
 ## One workflow, from research to operations
 
-| Research | Build & test | Monitor & operate |
-| --- | --- | --- |
-| Symbols, quotes, historical bars | Strategy API V2 code | Account and strategy positions |
-| Volume, factors, universes | Compilation and source versions | Fills, orders, runtime state |
-| US / HK / ETF / crypto | Saved backtests and cost comparisons | Scoped, explicitly confirmed actions |
+This checkout is plugin **0.4.0**, bundling **MCP 0.8.0**: 80 backend tools plus `connect_quantdinger` and `connection_status` locally. A marketplace installation uses the version published to that marketplace; unpublished checkout changes are available through the [local installation workflow](docs/INSTALL.md#update-local-install-and-uninstall). New research tools require the corresponding backend update.
+
+[MCP 0.8.0 is published on PyPI](https://pypi.org/project/quantdinger-mcp/0.8.0/). The plugin bundles its own pinned runtime: upgrading a standalone pip installation does not update the plugin. Update the plugin separately, then open a new Codex task.
+
+| Capability | What you can do |
+| --- | --- |
+| Market research | Search assets, inspect venue specifications, quotes, OHLCV, stored equity fundamentals and point-in-time universes |
+| Factor laboratory | Research one factor, compare multiple factors, add a weighted combination; validate, save and archive custom factors |
+| Strategy authoring | Read the Strategy API V2 contract/templates, compile code, save sources and inspect/restore versions |
+| Backtesting | Run code or a saved source version; submit 1–20 explicit parameter groups with shared dates/costs and ranked results; read frozen source/data evidence, filtered history and saved-version comparisons |
+| Strategy evolution | Discover parameters, estimate a candidate budget, search with AI/TPE/random/grid; full-period comparison by default, segmented validation optional |
+| Chart indicators and alerts | Validate/save chart indicators and manage indicator signal-notification tasks |
+| Accounts and operations | Read accounts, positions, fills, pending orders and runtime state; prepare stopped deployments and inspect stop acknowledgements |
+| Permissions and costs | Inspect token capabilities, model prices and actual usage; order/stop/emergency actions require their respective permissions and confirmations |
+
+The five workflow skills are connection setup, strategy lab, factor lab, deployment preparation and trading operations. For example:
+
+```text
+Use my saved strategy and the three parameter groups I provide.
+Backtest them over the same year with 0.05% commission and 0.05% slippage.
+Rank by return, compare drawdown and trades, and return each run's frozen evidence.
+```
+
+Explicit parameter batches use your own AI's proposals and do not call a platform model. Each candidate is charged at the ordinary backtest rate; evidence/history/comparison reads are free. The first submitted candidate is the baseline, with no extra baseline run. Existing records without frozen source report it as unavailable.
+
+```text
+Compare momentum and volatility factors on my selected universe over the past year.
+Use the same dates and fees, include a weighted combination, and save the research.
+```
+
+```text
+Inspect my saved strategy's tunable parameters and estimate a TPE search of 24 candidates.
+Use the full selected period. Show the comparison without changing the saved strategy.
+```
+
+See the [complete MCP tool/scope inventory](https://github.com/OpenByteInc/QuantDinger/blob/main/mcp_server/README.md). Factor research produces research records, not executable strategies. Strategy creation leaves a deployment stopped; startup is performed in the web UI. Stored fundamentals are queried, not synchronized. No standalone AI report-generation tool is exposed.
+
+```text
+Find my backtests for this strategy and instrument from the last month.
+Compare the saved versions' returns, drawdowns and trade counts without rerunning.
+Show the frozen source, data coverage and cost differences for each run.
+Flag missing evidence and differences that affect comparability.
+```
 
 ```text
 Your Codex → Local QuantDinger plugin → Your QuantDinger backend
@@ -100,7 +138,7 @@ Your Codex → Local QuantDinger plugin → Your QuantDinger backend
 <details>
 <summary>Costs, data and permissions</summary>
 
-- The plugin is open source; hosted operations may consume QuantDinger credits. Codex usage is separate.
+- Factor research and non-AI evolution do not charge research/evolution credits. AI-guided evolution requires explicit billing consent and charges actual model usage. Ordinary backtests use a separate configurable price; query backend capabilities for current rates. Codex usage is separate.
 - The assistant assembles research from tools. No separate native AI report-generation tool is exposed in this release.
 - Historical data may intentionally exclude the latest day for timezone/provider availability reasons. Compare actual returned dates.
 - Supported markets and actions depend on the backend and account permissions. Connecting does not authorize trading.

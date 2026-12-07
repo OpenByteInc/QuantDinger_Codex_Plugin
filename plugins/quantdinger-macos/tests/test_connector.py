@@ -293,8 +293,14 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
             self.skipTest("Windows launcher")
         plugin = Path(__file__).resolve().parents[1]
         definition = json.loads((plugin / ".mcp.json").read_text())["mcpServers"]["quantdinger"]
-        parameters = StdioServerParameters(command=definition["command"], args=definition["args"], cwd=str(plugin))
-        with tempfile.TemporaryFile(mode="w+") as errors:
+        with tempfile.TemporaryDirectory(prefix="qd-launcher-") as directory, tempfile.TemporaryFile(mode="w+") as errors:
+            root = Path(directory)
+            env = {key: os.environ[key] for key in ("SystemRoot", "WINDIR", "COMSPEC", "PROCESSOR_ARCHITECTURE") if key in os.environ}
+            env.update({"LOCALAPPDATA": str(root / "local"), "APPDATA": str(root / "roaming"),
+                        "USERPROFILE": str(root / "profile"), "TEMP": str(root), "TMP": str(root),
+                        "PSModuleAnalysisCachePath": str(root / "ModuleAnalysisCache"),
+                        "QUANTDINGER_AGENT_TOKEN": "", "QUANTDINGER_BASE_URL": ""})
+            parameters = StdioServerParameters(command=definition["command"], args=definition["args"], cwd=str(plugin), env=env)
             async with stdio_client(parameters, errlog=errors) as (read, write):
                 async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=60)) as session:
                     await session.initialize()

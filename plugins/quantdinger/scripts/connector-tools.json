@@ -1,5 +1,5 @@
 {
-  "instructions": "Connect to the existing QuantDinger service. If no valid connection exists, guide the user to issue an Agent Token at https://ai.quantdinger.com/#/profile?tab=agentTokens and provide it in chat. Explain that chat/tool history contains the token. Use connect_quantdinger to verify and store it, then continue the original task without a restart. Never repeat a token. Respect granted scopes and paper-only restrictions. Connecting does not authorize trading. Never automatically retry a trading action after a connection error.",
+  "instructions": "Connect to the existing QuantDinger service. Check connection_status and whoami first. For a new token, prefer the platform launcher configure command with its masked local prompt; guide the user to their selected QuantDinger profile to issue an Agent Token. If the user explicitly supplies a token in chat, connect_quantdinger can verify and store it, but never echo it; chat/tool history will contain it. Respect scopes and paper-only restrictions. Connecting does not authorize trading. Never automatically retry a trading action after a connection error.",
   "tools": [
     {
       "name": "connect_quantdinger",
@@ -7,19 +7,42 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "agent_token": {"type": "string", "minLength": 1, "maxLength": 1024},
-          "base_url": {"type": "string", "maxLength": 2048}
+          "agent_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "base_url": {
+            "type": "string",
+            "maxLength": 2048
+          }
         },
-        "required": ["agent_token"],
+        "required": [
+          "agent_token"
+        ],
         "additionalProperties": false
       },
-      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
     },
     {
       "name": "connection_status",
       "description": "Read the current endpoint and whether a local credential is present, without revealing it or contacting QuantDinger. This does not prove the stored token is still valid; call whoami to verify an existing connection.",
-      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false},
-      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
     }
   ]
 }
