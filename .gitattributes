@@ -11,8 +11,8 @@
 *.png binary
 *.zip binary
 # Preserve exact bytes for source files embedded in the hashed runtime archive.
-plugins/quantdinger/scripts/connector.py text eol=crlf
+plugins/quantdinger/scripts/connector.py text eol=lf
 plugins/quantdinger/scripts/connector-tools.json text eol=lf
 plugins/quantdinger/scripts/runtime-check.py text eol=lf
-plugins/quantdinger-macos/scripts/connector.py text eol=crlf
+plugins/quantdinger-macos/scripts/connector.py text eol=lf
 plugins/quantdinger-macos/scripts/connector-tools.json text eol=lf

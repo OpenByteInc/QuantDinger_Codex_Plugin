@@ -26,7 +26,7 @@ def digest(path):
 
 
 def json_file(path, data):
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():
@@ -86,7 +86,8 @@ def main():
     app = stage / "app"
     app.mkdir()
     for filename in ("connector.py", "connector-tools.json", "runtime-check.py"):
-        shutil.copy2(plugin / "scripts" / filename, app / filename)
+        source = (plugin / "scripts" / filename).read_text(encoding="utf-8")
+        (app / filename).write_text(source, encoding="utf-8", newline="\n")
     json_file(stage / "provenance.json", {"python_url": PYTHON_URL, "python_sha256": PYTHON_SHA256,
                                          "python_version": PYTHON_VERSION, "wheel_sha256": lock})
     shutil.copy2(plugin / "build/requirements-win-x64.txt", stage / "requirements.txt")

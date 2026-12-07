@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "platform": "win-x64",
-  "runtime_id": "win-x64-py3.13.15-mcp0.8.0-43b623b5ecbbcb3a",
+  "runtime_id": "win-x64-py3.13.15-mcp0.8.0-846b5daab7e35809",
   "archive": "quantdinger-runtime-win-x64.zip",
-  "sha256": "43b623b5ecbbcb3ae4d6e1c43b8297095027abe662ae60a94d79bd5096fd6e94",
-  "size_bytes": 26390401,
-  "inventory_sha256": "274a1cd9a0d469e55cb37825ed10d093d74c1cb18c5c6e50954d34939a013126",
+  "sha256": "846b5daab7e35809a05864b217fb1175a4f5606db0e9edd9b1ced3a96287093e",
+  "size_bytes": 26390978,
+  "inventory_sha256": "74143d72fc399471a191244cc91d0ea2e769034c9d0114d90a30a2d2fae2dc7f",
   "python_version": "3.13.15",
   "mcp_version": "0.8.0"
 }

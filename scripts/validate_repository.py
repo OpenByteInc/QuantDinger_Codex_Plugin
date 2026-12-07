@@ -41,7 +41,9 @@ def main():
         assert hashlib.file_digest(handle, "sha256").hexdigest() == runtime["sha256"]
     with zipfile.ZipFile(archive) as packed:
         for name in ("connector.py", "connector-tools.json", "runtime-check.py"):
-            assert packed.read("app/" + name) == (PLUGIN / "scripts" / name).read_bytes(), name
+            source = (PLUGIN / "scripts" / name).read_bytes()
+            assert b"\r\n" not in source, f"runtime source must use LF: {name}"
+            assert packed.read("app/" + name) == source, name
         inventory_bytes = packed.read("inventory.json")
         assert hashlib.sha256(inventory_bytes).hexdigest() == runtime["inventory_sha256"]
         assert any("license" in name.lower() for name in packed.namelist())
