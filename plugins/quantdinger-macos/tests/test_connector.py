@@ -13,6 +13,7 @@ import threading
 import unittest
 import uuid
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import connector
@@ -181,6 +182,15 @@ class VerifyTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(connector.httpx, "AsyncClient", return_value=client):
                 self.assertEqual((await connector.verify(connector.DEFAULT_BASE_URL, TOKEN_A))["status"], expected)
 
+    async def test_terminal_configuration_does_not_report_chat_exposure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bridge = connector.Bridge(connector.Credentials(Path(directory), MemoryVault()))
+            with patch.object(connector, "verify", return_value={"status": "verified", "identity": IDENTITY}):
+                response = await bridge.connect({"agent_token": TOKEN_A}, via_chat=False)
+            self.assertFalse(response.isError)
+            self.assertFalse(data(response)["chat_history_contains_token"])
+            self.assertNotIn(TOKEN_A, response.model_dump_json())
+
     async def test_storage_failure_does_not_claim_connected(self):
         with tempfile.TemporaryDirectory(prefix="qd-storage-test-") as directory:
             creds = connector.Credentials(Path(directory), MemoryVault())
@@ -237,9 +247,17 @@ class FixtureHandler(BaseHTTPRequestHandler):
         elif not identity:
             status, body = 401, {"error": "Unknown agent token"}
         elif self.path == "/api/agent/v1/whoami":
-            status, body = 200, {"data": {**IDENTITY, "user_id": identity}}
+            status, body = 200, {"data": {**getattr(self.server, "profile", IDENTITY), "user_id": identity}}
         elif self.path == "/api/agent/v1/markets":
             status, body = 200, {"data": {"markets": ["Crypto"], "fixture_identity": identity, "echo": token}}
+        elif urlsplit(self.path).path == "/api/agent/v1/runtime/overview":
+            query = parse_qs(urlsplit(self.path).query)
+            assets = {"status": "ok", "items": []}
+            if query == {"view": ["assets"], "scope": ["paper"], "market": ["USStock"], "symbol": ["NVDA"]}:
+                assets["filter"] = {"market": "USStock", "symbol": "NVDA"}
+            status, body = 200, {"data": {"view": "assets", "assets": assets}}
+        elif self.path == "/api/agent/v1/portfolio/positions?view=overview":
+            status, body = 200, {"data": {"positions": [], "currency": "USD"}}
         else:
             status, body = 404, {"error": "fixture_route_not_found"}
         payload = json.dumps(body).encode()
@@ -264,6 +282,33 @@ async def fixture_session(root, endpoint):
 
 
 class ProtocolTests(unittest.IsolatedAsyncioTestCase):
+    async def test_snapshot_filters_and_legacy_gateway(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
+        server.profile = {**IDENTITY, "markets": ["*"], "instruments": ["*"]}
+        server.requests = []
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        endpoint = f"http://127.0.0.1:{server.server_port}"
+        with tempfile.TemporaryDirectory(prefix="qd-snapshot-test-") as directory:
+            async with fixture_session(Path(directory), endpoint) as session:
+                tools = {t.name: t for t in (await session.list_tools()).tools}
+                for name in ("runtime_overview", "list_portfolio_positions"):
+                    self.assertTrue(tools[name].annotations.readOnlyHint)
+                connected = await session.call_tool("connect_quantdinger", {"agent_token": TOKEN_A})
+                self.assertFalse(connected.isError)
+                args = dict(view="assets", scope="paper", symbol="NVDA", market="USStock")
+                snapshot = await session.call_tool("runtime_overview", args)
+                self.assertFalse(snapshot.isError)
+                self.assertEqual(data(snapshot)["assets"]["filter"]["symbol"], "NVDA")
+                legacy = await session.call_tool("runtime_overview", dict(args, symbol="MSFT"))
+                self.assertTrue(legacy.isError)
+                self.assertEqual(data(legacy)["status"], 501)
+                overview = await session.call_tool("list_portfolio_positions", {"overview": True})
+                self.assertFalse(overview.isError)
+                self.assertEqual(data(overview)["currency"], "USD")
+        self.assertEqual([method for method, _, _ in server.requests], ["GET"] * 4)
+
     async def test_environment_switch_requires_target_token_and_preserves_previous_on_failure(self):
         servers = []
         for identities in ({TOKEN_A: 101}, {TOKEN_B: 202}):
@@ -339,6 +384,7 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse((root / "config.json").exists())
                 first = await session.call_tool("connect_quantdinger", {"agent_token": TOKEN_A})
                 self.assertEqual(data(first)["status"], "connected")
+                self.assertTrue(data(first)["chat_history_contains_token"])
                 self.assertFalse(data(first)["restart_required"])
                 self.assertEqual(data(await session.call_tool("whoami", {}))["user_id"], 101)
                 rejected = await session.call_tool("connect_quantdinger", {"agent_token": TOKEN_BAD})

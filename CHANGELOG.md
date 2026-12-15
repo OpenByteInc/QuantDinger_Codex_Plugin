@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Portfolio and runtime snapshots
+
+- Both platform packages use the same verified MCP 0.9.0 wheel. Tool names and permissions are unchanged.
+- Inspect live or paper holdings by symbol, consolidated live positions, deployment health and local orders. Detailed snapshots require a compatible gateway and unrestricted market and instrument read access.
+- Direct first-time users to AI Research and the masked terminal prompt. Terminal setup now reports that the token was entered outside chat. Verify the snapshot arguments and older gateway responses in the connector tests.
+
 ## 0.4.0 — External-AI backtest research
 
 - MCP 0.8.0: 80 gateway tools plus two local connection tools; matching backend required.

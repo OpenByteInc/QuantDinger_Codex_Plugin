@@ -27,7 +27,7 @@ def sync(check=False):
     if check:
         assert json.loads(target.read_text(encoding="utf-8")) == manifest
     else:
-        target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("Mac shared source verified" if check else "Mac shared source synchronized")
 
 

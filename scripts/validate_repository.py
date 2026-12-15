@@ -46,16 +46,26 @@ def main():
             assert packed.read("app/" + name) == source, name
         inventory_bytes = packed.read("inventory.json")
         assert hashlib.sha256(inventory_bytes).hexdigest() == runtime["inventory_sha256"]
+        provenance = json.loads(packed.read("provenance.json"))
+        metadata = "python/Lib/site-packages/quantdinger_mcp-" + runtime["mcp_version"] + ".dist-info/METADATA"
+        assert metadata in packed.namelist(), "runtime MCP version mismatch"
         assert any("license" in name.lower() for name in packed.namelist())
 
     wheels = json.loads((PLUGIN / "build/wheels-win-x64.lock.json").read_text(encoding="utf-8"))
+    assert wheels == provenance["wheel_sha256"], "Windows runtime dependency lock mismatch"
     assert all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in wheels.values())
     assert any(name.startswith("quantdinger_mcp-" + runtime["mcp_version"] + "-") for name in wheels)
     mac_runtime = ROOT / "plugins/quantdinger-macos/runtime"
     mcp_wheel = mac_runtime / f"quantdinger_mcp-{runtime['mcp_version']}-py3-none-any.whl"
     checksum = hashlib.sha256(mcp_wheel.read_bytes()).hexdigest()
     assert wheels.get(mcp_wheel.name) == checksum
-    assert checksum in (mac_runtime / "requirements-macos.lock").read_text(encoding="utf-8")
+    requirement = "quantdinger-mcp==" + runtime["mcp_version"]
+    assert requirement in (PLUGIN / "build/requirements-win-x64.txt").read_text(encoding="utf-8").splitlines()
+    mac_lock = (mac_runtime / "requirements-macos.lock").read_text(encoding="utf-8")
+    assert re.search(r"^" + re.escape(requirement) + r"\s+\\\s+--hash=sha256:" + checksum + "$", mac_lock, re.M)
+    for guide in ("README.md", "README.zh-CN.md", "docs/INSTALL.md", "docs/INSTALL.zh-CN.md"):
+        content = (ROOT / guide).read_text(encoding="utf-8")
+        assert manifest["version"] in content and "MCP " + runtime["mcp_version"] in content, guide
     assert b"\r\n" not in (ROOT / "plugins/quantdinger-macos/scripts/launch-quantdinger.sh").read_bytes()
     runpy.run_path(str(ROOT / "scripts/sync_macos_plugin.py"))["sync"](check=True)
 

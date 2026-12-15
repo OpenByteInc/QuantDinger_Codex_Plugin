@@ -64,9 +64,9 @@ codex plugin add quantdinger-macos@quantdinger
 ## 连接账户
 
 1. 登录 [QuantDinger](https://ai.quantdinger.com)。
-2. 打开「[个人中心 → Agent Tokens](https://ai.quantdinger.com/#/profile?tab=agentTokens)」，创建可撤销、权限适当的 Token。建议先用仅模拟交易权限。
-3. 让 Codex 连接 QuantDinger，按提示提供 Token。
-4. 检查返回的 **`connected`、环境地址、权限和仅模拟交易状态**，然后在同一个任务里继续使用。
+2. 在 [AI 投研 → 我的 Agent / MCP / CLI](https://ai.quantdinger.com/#/ai-asset-analysis?connectAI=1) 签发令牌。首次检查只需读取权限（R）。自建用户请在自己的实例中操作。
+3. 使用[终端隐藏输入](#不想把-token-发到聊天里)运行 `configure`，在提示出现后粘贴令牌。成功时会显示 `connected`。
+4. 回到 Codex，发送「检查我的 QuantDinger 连接，核实服务地址、权限和是否仅限模拟交易。不要下单。」
 
 连接器验证成功后才保存凭证。安装和连接都不会自动启动交易。如果替换凭证失败，旧连接会保留；切换账户时应先解决错误，再继续操作。
 
@@ -161,10 +161,16 @@ codex plugin remove quantdinger-macos@quantdinger
 
 提交 [Issue](https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/issues) 时，请附系统／架构、Codex 版本、插件版本、失败步骤和脱敏错误。不要上传 Token、凭据存储或私人账户导出文件。
 
-## 0.4.0 的研究能力
+## 只读检查持仓
+
+试着问「只看模拟盘里 NVDA 的持仓，标出快照时间和覆盖范围，不下单。」插件应调用 `runtime_overview(view="assets", scope="paper", symbol="NVDA", market="USStock")`。筛选后不返回组合总额。查看合并实盘持仓用 `list_portfolio_positions(overview=True)`，省略参数只会读取手动持仓。
+
+完整快照需要配套网关、读取权限和不受市场及标的限制的授权范围。快照尚未生成、过期、覆盖不全或服务器不支持筛选时，不能据此判断持仓为零。
+
+## 0.5.0 的研究能力
 
 用户自己的 AI 可通过 `submit_backtest_batch` 提交 1–20 组明确参数，统一日期和费用回测。每组按普通回测价格扣积分，不调用平台模型。`get_backtest_evidence` 读取冻结源码、数据和费用依据，`compare_backtest_runs` 比较保存的不同版本；历史可按策略、标的和日期筛选。这些读取不扣积分。
 
-安装包包含 MCP 0.8.0：80 个网关工具及 2 个本地连接工具。因子研究支持单因子、多因子和加权组合；策略进化支持限定预算的 AI、TPE、随机和网格搜索，默认比较完整区间。AI 引导需要明确授权模型计费；非 AI 进化不消耗 AI 积分。历史结果支持按区块分页读取。新接口需要部署配套的 QuantDinger 后端。
+安装包包含 MCP 0.9.0：80 个网关工具及 2 个本地连接工具。因子研究支持单因子、多因子和加权组合；策略进化支持限定预算的 AI、TPE、随机和网格搜索，默认比较完整区间。AI 引导需要明确授权模型计费；非 AI 进化不消耗 AI 积分。历史结果支持按区块分页读取。新接口需要部署配套的 QuantDinger 后端。
 
-创建策略只准备停止状态的部署，启动仍在网页中进行。停止操作可查询执行器确认状态。已移除名不副实的 `cancel_open_paper_orders` 别名，租户级紧急停止保留明确名称。Mac 包随附锁定哈希的 MCP wheel，其他首次安装依赖仍从官方源下载。
+新建部署默认停止。启动时可使用网页或具备相应权限的 [QuantDinger CLI](https://github.com/OpenByteInc/QuantDinger/blob/main/cli/README_CN.md)。MCP 插件没有启动工具。停止操作可查询执行器确认状态。已移除名不副实的 `cancel_open_paper_orders` 别名，租户级紧急停止保留明确名称。Mac 包随附锁定哈希的 MCP wheel，其他首次安装依赖仍从官方源下载。

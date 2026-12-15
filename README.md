@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml"><img src="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml/badge.svg" alt="Build and tests" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b5f36e?style=flat-square" alt="Apache 2.0" /></a>
-  <img src="https://img.shields.io/badge/plugin-0.4.0-253c4c?style=flat-square" alt="Plugin 0.4.0" />
+  <img src="https://img.shields.io/badge/plugin-0.5.0-253c4c?style=flat-square" alt="Plugin 0.5.0" />
   <img src="https://img.shields.io/badge/Windows_+_macOS-available-253c4c?style=flat-square" alt="Windows and macOS" />
 </p>
 
@@ -54,13 +54,11 @@ Supports **Apple Silicon Macs (M series)**. Intel Macs are not supported in this
 ## 2. Connect your account
 
 1. Sign in to [QuantDinger](https://ai.quantdinger.com).
-2. Open **[Profile → Agent Tokens](https://ai.quantdinger.com/#/profile?tab=agentTokens)** and issue a scoped token. Start with paper-only permissions.
-3. In your plugin-enabled task, send: **“Connect my QuantDinger account and verify my permissions. Do not place any orders.”**
-4. Supply the token when prompted. Check the returned **endpoint, permissions and paper-only status**.
+2. Issue an Agent Token in [AI Research → My Agent / MCP / CLI](https://ai.quantdinger.com/#/ai-asset-analysis?connectAI=1). Read access (R) is enough to verify the connection. For self-hosting, use your own instance.
+3. Run `configure` with the [masked terminal prompt](docs/INSTALL.md#keep-your-token-out-of-chat). Paste the token at the prompt and check for `connected`.
+4. In Codex, ask “Verify my QuantDinger endpoint, permissions and paper-only status. Do not place orders.”
 
-**Success looks like:** `connected`, with a verified account and permissions. Continue in the same conversation. Connecting does not start trading.
-
-On Mac, a Keychain prompt may appear. Confirm it belongs to the QuantDinger runtime you just installed. The token's local copy lives in the OS vault; tokens entered in chat also remain in chat/tool history. Prefer a [masked terminal prompt](docs/INSTALL.md#keep-your-token-out-of-chat) if you want to avoid that.
+Connecting does not start trading. The OS vault stores the token. A token pasted in chat remains in chat history. For the next example, include workspace write (W) and backtest (B) permissions as well.
 
 ## 3. Run your first backtest
 
@@ -85,9 +83,9 @@ Codex checks and saves the strategy, submits the backtest, waits for completion,
 
 ## One workflow, from research to operations
 
-This checkout is plugin **0.4.0**, bundling **MCP 0.8.0**: 80 backend tools plus `connect_quantdinger` and `connection_status` locally. A marketplace installation uses the version published to that marketplace; unpublished checkout changes are available through the [local installation workflow](docs/INSTALL.md#update-local-install-and-uninstall). New research tools require the corresponding backend update.
+This checkout is plugin **0.5.0**, bundling **MCP 0.9.0**: 80 backend tools plus `connect_quantdinger` and `connection_status` locally. A marketplace installation uses the version published to that marketplace; unpublished checkout changes are available through the [local installation workflow](docs/INSTALL.md#update-local-install-and-uninstall). New research tools require the corresponding backend update.
 
-[MCP 0.8.0 is published on PyPI](https://pypi.org/project/quantdinger-mcp/0.8.0/). The plugin bundles its own pinned runtime: upgrading a standalone pip installation does not update the plugin. Update the plugin separately, then open a new Codex task.
+[MCP 0.9.0 is published on PyPI](https://pypi.org/project/quantdinger-mcp/0.9.0/). The plugin bundles its own pinned runtime: upgrading a standalone pip installation does not update the plugin. Update the plugin separately, then open a new Codex task.
 
 | Capability | What you can do |
 | --- | --- |
@@ -120,7 +118,7 @@ Inspect my saved strategy's tunable parameters and estimate a TPE search of 24 c
 Use the full selected period. Show the comparison without changing the saved strategy.
 ```
 
-See the [complete MCP tool/scope inventory](https://github.com/OpenByteInc/QuantDinger/blob/main/mcp_server/README.md). Factor research produces research records, not executable strategies. Strategy creation leaves a deployment stopped; startup is performed in the web UI. Stored fundamentals are queried, not synchronized. No standalone AI report-generation tool is exposed.
+See the [complete MCP tool/scope inventory](https://github.com/OpenByteInc/QuantDinger/blob/main/mcp_server/README.md). Factor research produces research records, not executable strategies. New deployments are stopped. To start one, use the web app or the [QuantDinger CLI](https://github.com/OpenByteInc/QuantDinger/blob/main/cli/README.md) with the required permissions. The MCP plugin has no start tool. Stored fundamentals are queried, not synchronized. No standalone AI report-generation tool is exposed.
 
 ```text
 Find my backtests for this strategy and instrument from the last month.

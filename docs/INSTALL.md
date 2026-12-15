@@ -64,9 +64,9 @@ An unconfigured account is normal on first use. A missing tool or failed runtime
 ## Connect your account
 
 1. Sign in to [QuantDinger](https://ai.quantdinger.com).
-2. Open **[Profile → Agent Tokens](https://ai.quantdinger.com/#/profile?tab=agentTokens)** and create a scoped, revocable token. Start with paper-only permissions.
-3. Ask Codex to connect your QuantDinger account and supply the token when prompted.
-4. Look for **`connected`**, the expected endpoint, permissions and paper-only status. Continue in the same task.
+2. Issue an Agent Token in [AI Research → My Agent / MCP / CLI](https://ai.quantdinger.com/#/ai-asset-analysis?connectAI=1). Read access (R) is enough to verify the connection. For self-hosting, use your own instance.
+3. Run `configure` with the [masked terminal prompt](#keep-your-token-out-of-chat). Paste the token at the prompt and check for `connected`.
+4. In Codex, ask “Verify my QuantDinger endpoint, permissions and paper-only status. Do not place orders.”
 
 The connector verifies credentials before saving them. Installing or connecting does not start a trading strategy. A failed replacement preserves the previous stored connection, so resolve the failure before continuing under a different account.
 
@@ -74,7 +74,7 @@ Local tokens use Windows Credential Manager or macOS Keychain. On Mac, allow a K
 
 ### Keep your token out of chat
 
-Use a local checkout and the masked terminal prompt instead:
+Use a checkout of the plugin repository for the masked terminal prompt.
 
 ```text
 git clone https://github.com/OpenByteInc/QuantDinger_Codex_Plugin.git
@@ -162,10 +162,16 @@ Runtime caches and non-secret connection settings live at:
 
 When opening an [issue](https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/issues), include OS/architecture, Codex version, plugin version, the failing step and redacted error text. Never attach tokens, credential stores or private account exports.
 
-## Research capabilities in 0.4.0
+## Check holdings without a trade
+
+Ask “Show only my paper NVDA position with the snapshot timestamp and coverage. Do not trade.” Expect `runtime_overview(view="assets", scope="paper", symbol="NVDA", market="USStock")`. Filtered snapshots omit portfolio totals. For consolidated live positions use `list_portfolio_positions(overview=True)`. Omitting this parameter lists manual holdings only.
+
+Detailed snapshots require a matching gateway and read access without market or instrument restrictions. Pending, stale, incomplete or unsupported snapshots cannot establish zero holdings.
+
+## Research capabilities in 0.5.0
 
 Your own AI can submit 1–20 explicit parameter groups through `submit_backtest_batch` with shared dates and costs. Each candidate uses ordinary backtest pricing; no platform model is called. `get_backtest_evidence` reads frozen source/data/cost evidence, and `compare_backtest_runs` compares saved versions after filtering history by strategy, symbol or date. These reads do not charge credits.
 
-The packages contain MCP 0.8.0: 80 gateway tools plus two local connection tools. Factor research supports single factors, multiple factors and weighted combinations. Strategy evolution supports bounded AI, TPE, random and grid search; full-period comparison is the default. AI guidance requires explicit billing consent, while non-AI evolution does not consume AI credits. Saved results can be read by section and page. These routes require the matching QuantDinger backend update.
+The packages contain MCP 0.9.0: 80 gateway tools plus two local connection tools. Factor research supports single factors, multiple factors and weighted combinations. Strategy evolution supports bounded AI, TPE, random and grid search; full-period comparison is the default. AI guidance requires explicit billing consent, while non-AI evolution does not consume AI credits. Saved results can be read by section and page. These routes require the matching QuantDinger backend update.
 
-Strategy creation prepares a stopped deployment; startup remains in the web UI. Stop commands expose worker acknowledgement. The misleading `cancel_open_paper_orders` alias is removed; the tenant-wide emergency stop remains explicitly named. Mac includes the exact MCP wheel beside its hash lock; remaining first-install dependencies still come from the configured official index.
+New deployments are stopped. To start one, use the web app or the [QuantDinger CLI](https://github.com/OpenByteInc/QuantDinger/blob/main/cli/README.md) with the required permissions. The MCP plugin has no start tool. Stop commands expose worker acknowledgement. The misleading `cancel_open_paper_orders` alias is removed; the tenant-wide emergency stop remains explicitly named. Mac includes the exact MCP wheel beside its hash lock; remaining first-install dependencies still come from the configured official index.

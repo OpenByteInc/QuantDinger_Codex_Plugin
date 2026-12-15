@@ -2,11 +2,11 @@
 
 Research US stocks, Hong Kong stocks, ETFs and crypto from Codex. Build strategies, save backtests and inspect your QuantDinger accounts.
 
-This is the macOS entry, version 0.4.0, with quantdinger-mcp 0.8.0 and five workflow skills. It supports Apple Silicon (M-series) Macs. Intel Macs are not supported in this release.
+This is the macOS entry, version 0.5.0, with quantdinger-mcp 0.9.0 and five workflow skills. It supports Apple Silicon (M-series) Macs. Intel Macs are not supported in this release.
 
 The package exposes 80 backend tools and two local connection tools. Supported workflows include market/stored-fundamental queries, single/multi-factor and weighted-combination research, custom factors, Strategy API V2 sources and backtests, AI/TPE/random/grid evolution, saved result pagination, indicators/alerts and account/runtime observations. See the [full tool and permission inventory](https://github.com/OpenByteInc/QuantDinger/blob/main/mcp_server/README.md).
 
-Factor research and non-AI evolution have no research/evolution credit charge. AI evolution needs explicit billing consent and uses actual model usage; ordinary backtests have a separate configurable price. Query backend capabilities before starting. New tools require the matching backend update. Strategy creation prepares a stopped deployment; startup remains in the web UI. Factor research does not generate strategies.
+Factor research and non-AI evolution have no research/evolution credit charge. AI evolution needs explicit billing consent and uses actual model usage; ordinary backtests have a separate configurable price. Query backend capabilities before starting. New tools require the matching backend update. New deployments are stopped. To start one, use the web app or the [QuantDinger CLI](https://github.com/OpenByteInc/QuantDinger/blob/main/cli/README.md) with the required permissions. The MCP plugin has no start tool. Factor research does not generate strategies.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once, then:
 

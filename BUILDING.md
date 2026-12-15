@@ -75,7 +75,7 @@ The universal MCP wheel is retained in `plugins/quantdinger-macos/runtime/` and 
 ## Create a standalone plugin archive
 
 ```powershell
-python plugins/quantdinger/build/package-plugin.py --output dist/quantdinger-codex-plugin-0.4.0-windows-x64.zip
+python plugins/quantdinger/build/package-plugin.py --output dist/quantdinger-codex-plugin-0.5.0-windows-x64.zip
 ```
 
 The resulting archive includes the plugin folder and a SHA-256 companion file. For Git-based installation, use the repository marketplace. For a standalone archive, extract `quantdinger` under a local marketplace's `plugins/` directory and register that marketplace as described in the official packaging guide.

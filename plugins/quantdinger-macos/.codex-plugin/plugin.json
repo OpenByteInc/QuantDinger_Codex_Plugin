@@ -1,6 +1,6 @@
 {
   "name": "quantdinger-macos",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Research factors, build strategies and compare parameter backtests with your own AI. Inspect saved source and data evidence, run budgeted evolution, and monitor QuantDinger accounts.",
   "author": {
     "name": "Open Byte Inc",
@@ -50,7 +50,7 @@
   "interface": {
     "displayName": "QuantDinger: AI Trading & Backtesting (Mac)",
     "shortDescription": "Research factors. Compare parameters. Inspect backtest evidence.",
-    "longDescription": "Research US stocks, Hong Kong stocks, ETFs and crypto from Codex using your own QuantDinger account. Compare single factors, multiple factors or weighted combinations in one factor laboratory.\n\nBuild strategy code and submit up to 20 parameter groups with the same dates, fees and slippage. Compare ranked results, inspect the executed source and data evidence, or filter and compare saved strategy versions. Explore larger parameter spaces with budgeted AI, TPE, random or grid evolution; full-period backtesting is the default and segmented validation is optional.\n\nExplicit batches use your own AI's parameters without calling a platform model. Ordinary backtests are billed per candidate; saved-result reads are free. Platform AI guidance is optional and billed by actual usage. Inspect positions, fills and orders; trading actions require your permissions and confirmation. New tools require an updated backend. See the repository for Windows and Apple Silicon Mac installation.",
+    "longDescription": "Research US stocks, Hong Kong stocks, ETFs and crypto from Codex using your own QuantDinger account. Compare single factors, multiple factors or weighted combinations in one factor laboratory.\n\nBuild strategy code and submit up to 20 parameter groups with the same dates, fees and slippage. Compare ranked results, inspect the executed source and data evidence, or filter and compare saved strategy versions. Explore larger parameter spaces with budgeted AI, TPE, random or grid evolution; full-period backtesting is the default and segmented validation is optional.\n\nExplicit batches use your own AI's parameters without calling a platform model. Ordinary backtests are billed per candidate; saved-result reads are free. Platform AI guidance is optional and billed by actual usage. Check live and paper snapshots separately, filter by symbol and inspect fills and orders; trading actions require your permissions and confirmation. New tools require an updated backend. See the repository for Windows and Apple Silicon Mac installation.",
     "developerName": "Open Byte Inc",
     "category": "Finance",
     "capabilities": [

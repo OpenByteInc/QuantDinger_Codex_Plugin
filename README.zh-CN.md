@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml"><img src="https://github.com/OpenByteInc/QuantDinger_Codex_Plugin/actions/workflows/validate.yml/badge.svg" alt="构建与测试" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b5f36e?style=flat-square" alt="Apache 2.0" /></a>
-  <img src="https://img.shields.io/badge/plugin-0.4.0-253c4c?style=flat-square" alt="插件 0.4.0" />
+  <img src="https://img.shields.io/badge/plugin-0.5.0-253c4c?style=flat-square" alt="插件 0.5.0" />
   <img src="https://img.shields.io/badge/Windows_+_macOS-available-253c4c?style=flat-square" alt="Windows 与 macOS" />
 </p>
 
@@ -54,13 +54,11 @@ codex plugin add quantdinger-macos@quantdinger
 ## 2. 连接自己的账户
 
 1. 登录 [QuantDinger](https://ai.quantdinger.com)。
-2. 打开 **[个人中心 → Agent Token](https://ai.quantdinger.com/#/profile?tab=agentTokens)**，创建权限适当的 Token，初次测试建议仅限模拟交易。
-3. 在启用插件的任务中发送：**“帮我连接 QuantDinger 账户，并确认我的权限。不要下单。”**
-4. 按提示提供 Token，核对返回的**服务地址、权限和是否仅限模拟交易**。
+2. 在 [AI 投研 → 我的 Agent / MCP / CLI](https://ai.quantdinger.com/#/ai-asset-analysis?connectAI=1) 签发令牌。首次检查只需读取权限（R）。自建用户请在自己的实例中操作。
+3. 使用[终端隐藏输入](docs/INSTALL.zh-CN.md#不想把-token-发到聊天里)运行 `configure`，在提示出现后粘贴令牌。成功时会显示 `connected`。
+4. 回到 Codex，发送「检查我的 QuantDinger 连接，核实服务地址、权限和是否仅限模拟交易。不要下单。」
 
-**成功标志：** 返回 `connected`，账户和权限已验证。随后可以直接在同一对话中继续，连接账户不会启动交易。
-
-Mac 首次使用可能弹出钥匙串访问提示，请确认请求来自刚安装的 QuantDinger 运行环境。Token 的本地副本保存到系统凭据库；在聊天中输入的 Token 也会进入对话和工具历史。不希望这样保存，可以使用[终端隐藏输入](docs/INSTALL.zh-CN.md#不想把-token-发到聊天里)。
+连接不会启动交易。令牌保存在系统凭据库中。在聊天里粘贴令牌会留下记录。保存策略和运行回测还需要工作区写入（W）和回测（B）权限。
 
 ## 3. 完成第一次回测
 
@@ -85,9 +83,9 @@ Codex 会检查并保存策略、提交回测、等待完成，再解释结果�
 
 ## 从市场研究到交易运行
 
-当前源码为插件 **0.4.0**，包含 **MCP 0.8.0**：80 个后端工具，加上本地的 `connect_quantdinger` 和 `connection_status`。从市场安装取得的是该市场已发布版本；尚未发布的源码改动可通过[本地安装流程](docs/INSTALL.zh-CN.md)使用。新增研究工具还需要对应后端更新。
+当前源码为插件 **0.5.0**，包含 **MCP 0.9.0**：80 个后端工具，加上本地的 `connect_quantdinger` 和 `connection_status`。从市场安装取得的是该市场已发布版本；尚未发布的源码改动可通过[本地安装流程](docs/INSTALL.zh-CN.md)使用。新增研究工具还需要对应后端更新。
 
-[MCP 0.8.0 已发布到 PyPI](https://pypi.org/project/quantdinger-mcp/0.8.0/)。插件使用自己的锁定运行包，单独执行 pip 升级不会更新插件；需要另行更新插件，再新建 Codex 任务。
+[MCP 0.9.0 已发布到 PyPI](https://pypi.org/project/quantdinger-mcp/0.9.0/)。插件使用自己的锁定运行包，单独执行 pip 升级不会更新插件；需要另行更新插件，再新建 Codex 任务。
 
 | 功能 | 可以完成什么 |
 | --- | --- |
@@ -120,7 +118,7 @@ Codex 会检查并保存策略、提交回测、等待完成，再解释结果�
 使用完整所选区间，展示对比，不修改已保存策略。
 ```
 
-完整工具与 Scope 见 [MCP 功能清单](https://github.com/OpenByteInc/QuantDinger/blob/main/mcp_server/README_CN.md)。因子研究产生研究记录，不生成可执行策略。创建部署后保持停止状态，需在网页启动。基本面工具读取已有快照，不执行同步；当前没有独立 AI 投研报告生成工具。
+完整工具与 Scope 见 [MCP 功能清单](https://github.com/OpenByteInc/QuantDinger/blob/main/mcp_server/README_CN.md)。因子研究产生研究记录，不生成可执行策略。新建部署默认停止。启动时可使用网页或具备相应权限的 [QuantDinger CLI](https://github.com/OpenByteInc/QuantDinger/blob/main/cli/README_CN.md)。MCP 插件没有启动工具。基本面工具读取已有快照，不执行同步；当前没有独立 AI 投研报告生成工具。
 
 ```text
 查找这个策略和标的最近一个月的回测记录。

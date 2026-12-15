@@ -33,6 +33,7 @@ def isolated_environment(root):
     env.update({"PATH": str(Path(os.environ["SystemRoot"]) / "System32"),
         "LOCALAPPDATA": str(root / "local"), "APPDATA": str(root / "roaming"),
         "USERPROFILE": str(root / "profile"), "TEMP": str(root), "TMP": str(root),
+        "PSModuleAnalysisCachePath": str(root / "ModuleAnalysisCache"),
         "PYTHONHOME": str(root / "missing-python"), "PYTHONPATH": str(root / "poison"),
         "HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
         "ALL_PROXY": "http://127.0.0.1:9", "NO_PROXY": "127.0.0.1,localhost",

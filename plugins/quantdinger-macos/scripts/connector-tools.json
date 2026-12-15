@@ -1,5 +1,5 @@
 {
-  "instructions": "Connect to the existing QuantDinger service. Check connection_status and whoami first. For a new token, prefer the platform launcher configure command with its masked local prompt; guide the user to their selected QuantDinger profile to issue an Agent Token. If the user explicitly supplies a token in chat, connect_quantdinger can verify and store it, but never echo it; chat/tool history will contain it. Respect scopes and paper-only restrictions. Connecting does not authorize trading. Never automatically retry a trading action after a connection error.",
+  "instructions": "Connect to the existing QuantDinger service. Check connection_status and whoami first. For a new token, guide the user to AI Research > My Agent / MCP / CLI on their selected QuantDinger instance. Prefer the platform launcher's masked configure prompt. If the user explicitly supplies a token in chat, connect_quantdinger can verify and store it, but never echo it; chat/tool history will contain it. Respect scopes and paper-only restrictions. Connecting does not authorize trading. Never automatically retry a trading action after a connection error.",
   "tools": [
     {
       "name": "connect_quantdinger",

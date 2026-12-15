@@ -198,7 +198,7 @@ class Bridge:
                 self.catalog = {t.name: t for t in tools}
         return self.local_tools + list(self.catalog.values())
 
-    async def connect(self, arguments: dict) -> types.CallToolResult:
+    async def connect(self, arguments: dict, *, via_chat: bool = True) -> types.CallToolResult:
         endpoint = normalize_base_url(arguments.get("base_url") or self.credentials.config()["base_url"])
         token = arguments["agent_token"].strip()
         checked = await verify(endpoint, token)
@@ -210,7 +210,7 @@ class Bridge:
             return result({"status": "credential_storage_failed", "previous_connection_preserved": True}, True)
         return result({"status": "connected", "base_url": endpoint, "restart_required": False,
                        "identity": checked["identity"], "credential_storage": "os_keyring",
-                       "chat_history_contains_token": True})
+                       "chat_history_contains_token": via_chat})
 
     async def call_tool(self, name: str, arguments: dict) -> types.CallToolResult:
         try:
@@ -265,7 +265,7 @@ def main() -> int:
         values = {"agent_token": token}
         if args.base_url:
             values["base_url"] = args.base_url
-        response = asyncio.run(bridge.connect(values))
+        response = asyncio.run(bridge.connect(values, via_chat=False))
         print(json.dumps(response.structuredContent))
         return int(response.isError)
     if args.command == "status":
